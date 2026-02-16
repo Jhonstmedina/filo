@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agendar Cita - FILO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0a0a0a;
+            color: #e0d5c7;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(196, 165, 114, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(196, 165, 114, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px 25px;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.4) 70%, transparent 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(196, 165, 114, 0.15);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c4a572, transparent);
+            box-shadow: 0 0 15px rgba(196, 165, 114, 0.4);
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 48px;
+            font-weight: 300;
+            letter-spacing: 12px;
+            color: #e0d5c7;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 20px rgba(196, 165, 114, 0.3);
+        }
+
+        .tagline {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #c4a572;
+            text-transform: uppercase;
+            font-weight: 400;
+        }
+
+        .btn-volver {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(196, 165, 114, 0.15);
+            color: #e0d5c7;
+            border: 1px solid rgba(196, 165, 114, 0.3);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-volver:active {
+            transform: scale(0.95);
+            background: rgba(196, 165, 114, 0.25);
+        }
+
+        /* Progress bar optimizado móvil */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+            padding: 0 15px;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(26, 26, 26, 0.8);
+            border: 2px solid rgba(196, 165, 114, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: #6a6358;
+            transition: all 0.4s ease;
+        }
+
+        .step-circle.active {
+            background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%);
+            border-color: #c4a572;
+            color: #0a0a0a;
+            box-shadow: 0 6px 20px rgba(196, 165, 114, 0.4);
+            transform: scale(1.1);
+        }
+
+        .step-circle.completed {
+            background: rgba(196, 165, 114, 0.2);
+            border-color: #c4a572;
+            color: #c4a572;
+        }
+
+        .step-label {
+            font-size: 11px;
+            color: #8a8173;
+            letter-spacing: 1px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .step-label.active {
+            color: #c4a572;
+        }
+
+        .step-line {
+            width: 50px;
+            height: 2px;
+            background: rgba(196, 165, 114, 0.2);
+            transition: all 0.4s ease;
+            align-self: flex-start;
+            margin-top: 22px;
+        }
+
+        .step-line.completed {
+            background: #c4a572;
+        }
+
+        /* Barbero seleccionado */
+        .barbero-seleccionado {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(35, 35, 35, 0.95) 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(196, 165, 114, 0.2);
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .barbero-seleccionado h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 30px;
+            color: #c4a572;
+            margin-bottom: 6px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .barbero-seleccionado p {
+            color: #a89f91;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+        }
+
+        /* Layout adaptable */
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* Calendario optimizado móvil */
+        .calendario-section {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(35, 35, 35, 0.95) 100%);
+            border-radius: 20px;
+            padding: 25px 20px;
+            border: 1px solid rgba(196, 165, 114, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+        }
+
+        .section-title {
+            color: #c4a572;
+            font-size: 13px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .calendario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(196, 165, 114, 0.15);
+        }
+
+        .mes-actual {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            color: #e0d5c7;
+            font-weight: 600;
+            letter-spacing: 2px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-mes {
+            background: rgba(196, 165, 114, 0.1);
+            border: 1px solid rgba(196, 165, 114, 0.3);
+            color: #e0d5c7;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .nav-mes:active {
+            transform: scale(0.95);
+            background: rgba(196, 165, 114, 0.2);
+        }
+
+        .dias-semana {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .dia-semana {
+            text-align: center;
+            color: #c4a572;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            padding: 10px 4px;
+        }
+
+        .dias-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .dia-btn {
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(196, 165, 114, 0.15);
+            border-radius: 12px;
+            color: #e0d5c7;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 45px;
+        }
+
+        .dia-btn:active:not(.disabled):not(.otro-mes) {
+            transform: scale(0.9);
+        }
+
+        .dia-btn.seleccionado {
+            background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%);
+            color: #0a0a0a;
+            border-color: #c4a572;
+            box-shadow: 0 8px 25px rgba(196, 165, 114, 0.5);
+            transform: scale(1.05);
+        }
+
+        .dia-btn.disabled {
+            background: rgba(0, 0, 0, 0.2);
+            color: #3a3630;
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        .dia-btn.otro-mes {
+            opacity: 0.15;
+            cursor: default;
+        }
+
+        .dia-btn.hoy {
+            border-color: #c4a572;
+            border-width: 2px;
+            box-shadow: 0 0 15px rgba(196, 165, 114, 0.3);
+        }
+
+        /* Horarios optimizados móvil */
+        .horarios-section {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(35, 35, 35, 0.95) 100%);
+            border-radius: 20px;
+            padding: 25px 20px;
+            border: 1px solid rgba(196, 165, 114, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            min-height: 300px;
+        }
+
+        .fecha-seleccionada {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(196, 165, 114, 0.15);
+        }
+
+        .fecha-seleccionada .dia-numero {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 56px;
+            color: #c4a572;
+            font-weight: 600;
+            line-height: 1;
+            text-shadow: 0 4px 20px rgba(196, 165, 114, 0.3);
+        }
+
+        .fecha-seleccionada .dia-texto {
+            font-size: 12px;
+            color: #a89f91;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .horarios-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .horarios-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .horarios-grid::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .horarios-grid::-webkit-scrollbar-thumb {
+            background: rgba(196, 165, 114, 0.4);
+            border-radius: 10px;
+        }
+
+        .horario-btn {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(196, 165, 114, 0.2);
+            border-radius: 12px;
+            color: #e0d5c7;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-align: center;
+            position: relative;
+        }
+
+        .horario-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+        }
+
+        .horario-btn:active:not(.ocupado) {
+            transform: scale(0.95);
+        }
+
+        .horario-btn.seleccionado {
+            background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%);
+            color: #0a0a0a;
+            border-color: #c4a572;
+            box-shadow: 0 8px 25px rgba(196, 165, 114, 0.5);
+            transform: scale(1.02);
+        }
+
+        .horario-btn.seleccionado::before {
+            background: #0a0a0a;
+        }
+
+        .horario-btn.ocupado {
+            background: rgba(26, 26, 26, 0.5);
+            border-color: rgba(138, 129, 115, 0.15);
+            color: #4a4640;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        .horario-btn.ocupado::before {
+            background: #f44336;
+            box-shadow: 0 0 8px rgba(244, 67, 54, 0.5);
+        }
+
+        .mensaje-placeholder {
+            text-align: center;
+            color: #8a8173;
+            font-size: 13px;
+            padding: 60px 20px;
+            letter-spacing: 1.5px;
+            line-height: 1.8;
+        }
+
+        /* Formulario móvil */
+        .form-section {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(35, 35, 35, 0.95) 100%);
+            border-radius: 20px;
+            padding: 30px 20px;
+            border: 1px solid rgba(196, 165, 114, 0.15);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #c4a572;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(196, 165, 114, 0.2);
+            border-radius: 12px;
+            color: #e0d5c7;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #c4a572;
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 0 3px rgba(196, 165, 114, 0.1);
+        }
+
+        input::placeholder {
+            color: #6a6358;
+        }
+
+        .resumen-cita {
+            background: rgba(196, 165, 114, 0.08);
+            border: 1px solid rgba(196, 165, 114, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .resumen-titulo {
+            color: #c4a572;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .resumen-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(196, 165, 114, 0.1);
+        }
+
+        .resumen-item:last-child {
+            border-bottom: none;
+        }
+
+        .resumen-label {
+            color: #a89f91;
+            font-size: 12px;
+        }
+
+        .resumen-valor {
+            color: #e0d5c7;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .btn-agendar {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%);
+            color: #0a0a0a;
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 35px rgba(196, 165, 114, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-agendar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-agendar:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-agendar:disabled {
+            background: rgba(138, 129, 115, 0.3);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .mensaje {
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+            letter-spacing: 1px;
+            font-size: 13px;
+        }
+
+        .mensaje.exito {
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            color: #4caf50;
+        }
+
+        .mensaje.error {
+            background: rgba(244, 67, 54, 0.15);
+            border: 1px solid rgba(244, 67, 54, 0.4);
+            color: #f44336;
+        }
+
+        /* Media queries para tablets y desktop */
+        @media (min-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            header {
+                padding: 50px 20px 30px;
+            }
+
+            .logo {
+                font-size: 56px;
+                letter-spacing: 14px;
+            }
+
+            .btn-volver {
+                top: 30px;
+                left: 30px;
+            }
+
+            .progress-container {
+                margin-bottom: 50px;
+            }
+
+            .step-line {
+                width: 80px;
+                margin-top: 0;
+            }
+
+            .progress-step {
+                flex-direction: row;
+            }
+
+            .barbero-seleccionado {
+                padding: 35px;
+                margin-bottom: 40px;
+            }
+
+            .barbero-seleccionado h2 {
+                font-size: 38px;
+            }
+
+            .calendario-section {
+                padding: 45px;
+            }
+
+            .mes-actual {
+                font-size: 32px;
+            }
+
+            .dias-grid {
+                gap: 12px;
+            }
+
+            .dia-btn {
+                font-size: 16px;
+                min-height: auto;
+            }
+
+            .horarios-section {
+                padding: 35px;
+            }
+
+            .fecha-seleccionada .dia-numero {
+                font-size: 72px;
+            }
+
+            .form-section {
+                padding: 45px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+                margin-bottom: 30px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .booking-layout {
+                grid-template-columns: 1.2fr 0.8fr;
+                gap: 30px;
+            }
+
+            .horarios-section {
+                min-height: 500px;
+            }
+
+            .horarios-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .horario-btn:hover:not(.ocupado) {
+                background: rgba(196, 165, 114, 0.15);
+                border-color: #c4a572;
+                transform: translateX(8px);
+                box-shadow: 0 8px 25px rgba(196, 165, 114, 0.2);
+            }
+
+            .nav-mes:hover {
+                background: rgba(196, 165, 114, 0.2);
+                border-color: #c4a572;
+                transform: scale(1.05);
+            }
+
+            .dia-btn:hover:not(.disabled):not(.otro-mes) {
+                background: rgba(196, 165, 114, 0.15);
+                border-color: #c4a572;
+                transform: scale(1.08);
+                box-shadow: 0 8px 20px rgba(196, 165, 114, 0.2);
+            }
+
+            .btn-agendar:hover:not(:disabled) {
+                transform: translateY(-3px);
+                box-shadow: 0 20px 50px rgba(196, 165, 114, 0.6);
+            }
+
+            .btn-agendar:hover:not(:disabled)::before {
+                left: 100%;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .calendario-section,
+        .horarios-section,
+        .form-section {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="btn-volver">← Volver</a>
+
+    <header>
+        <div class="logo">FILO</div>
+        <div class="tagline">The Cut of Kings</div>
+    </header>
+
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-step">
+                <div class="step-circle completed">1</div>
+                <div class="step-label">Barbero</div>
+            </div>
+            <div class="step-line completed"></div>
+            <div class="progress-step">
+                <div class="step-circle active">2</div>
+                <div class="step-label active">Fecha & Hora</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="progress-step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirmar</div>
+            </div>
+        </div>
+
+        <!-- Barbero Seleccionado -->
+        <div class="barbero-seleccionado">
+            <h2>{{ barbero.nombre }}</h2>
+            <p>{{ barbero.especialidad }}</p>
+        </div>
+
+        <!-- Layout Principal -->
+        <div class="booking-layout">
+            <!-- Calendario -->
+            <div class="calendario-section">
+                <div class="section-title">Selecciona tu Fecha</div>
+                
+                <div class="calendario-header">
+                    <button class="nav-mes" onclick="cambiarMes(-1)">←</button>
+                    <div class="mes-actual" id="mesActual"></div>
+                    <button class="nav-mes" onclick="cambiarMes(1)">→</button>
+                </div>
+
+                <div class="dias-semana">
+                    <div class="dia-semana">D</div>
+                    <div class="dia-semana">L</div>
+                    <div class="dia-semana">M</div>
+                    <div class="dia-semana">M</div>
+                    <div class="dia-semana">J</div>
+                    <div class="dia-semana">V</div>
+                    <div class="dia-semana">S</div>
+                </div>
+
+                <div class="dias-grid" id="diasGrid"></div>
+            </div>
+
+            <!-- Panel de Horarios -->
+            <div class="horarios-section" id="horariosSection">
+                <div class="mensaje-placeholder">
+                    Selecciona una fecha en el calendario para ver los horarios disponibles
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-section">
+            <div class="section-title">Completa tus Datos</div>
+            
+            <div id="resumenCita" style="display: none;">
+                <div class="resumen-cita">
+                    <div class="resumen-titulo">Resumen de tu Cita</div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Barbero:</span>
+                        <span class="resumen-valor">{{ barbero.nombre }}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Fecha:</span>
+                        <span class="resumen-valor" id="resumenFecha">-</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Hora:</span>
+                        <span class="resumen-valor" id="resumenHora">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="formCita">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="cliente">Nombre Completo</label>
+                        <input type="text" id="cliente" placeholder="Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono / WhatsApp</label>
+                        <input type="tel" id="telefono" placeholder="+57 300 123 4567" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-agendar" id="btnAgendar" disabled>
+                    Confirmar mi Cita
+                </button>
+            </form>
+
+            <div class="mensaje" id="mensaje"></div>
+        </div>
+    </div>
+
+    <script>
+        const barberoId = {{ barbero.id }};
+        let fechaSeleccionada = null;
+        let horaSeleccionada = null;
+        let mesActual = new Date();
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+
+        const meses = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+
+        const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+        generarCalendario();
+
+        function cambiarMes(direccion) {
+            mesActual.setMonth(mesActual.getMonth() + direccion);
+            generarCalendario();
+        }
+
+        function generarCalendario() {
+            const year = mesActual.getFullYear();
+            const month = mesActual.getMonth();
+
+            document.getElementById('mesActual').textContent = `${meses[month]} ${year}`;
+
+            const primerDia = new Date(year, month, 1);
+            const ultimoDia = new Date(year, month + 1, 0);
+            const diasEnMes = ultimoDia.getDate();
+            const primerDiaSemana = primerDia.getDay();
+
+            const mesAnterior = new Date(year, month, 0);
+            const diasMesAnterior = mesAnterior.getDate();
+
+            const diasGrid = document.getElementById('diasGrid');
+            diasGrid.innerHTML = '';
+
+            for (let i = primerDiaSemana - 1; i >= 0; i--) {
+                const dia = diasMesAnterior - i;
+                const btn = crearBotonDia(dia, true, false);
+                diasGrid.appendChild(btn);
+            }
+
+            for (let dia = 1; dia <= diasEnMes; dia++) {
+                const fecha = new Date(year, month, dia);
+                fecha.setHours(0, 0, 0, 0);
+                const esHoy = fecha.getTime() === hoy.getTime();
+                const esPasado = fecha < hoy;
+                
+                const btn = crearBotonDia(dia, false, esPasado, esHoy, fecha);
+                diasGrid.appendChild(btn);
+            }
+
+            const diasMostrados = primerDiaSemana + diasEnMes;
+            const diasRestantes = 42 - diasMostrados;
+            for (let dia = 1; dia <= diasRestantes; dia++) {
+                const btn = crearBotonDia(dia, true, false);
+                diasGrid.appendChild(btn);
+            }
+        }
+
+        function crearBotonDia(numero, esOtroMes, esPasado, esHoy = false, fecha = null) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dia-btn';
+            btn.textContent = numero;
+
+            if (esOtroMes) {
+                btn.classList.add('otro-mes');
+            } else if (esPasado) {
+                btn.classList.add('disabled');
+            } else if (esHoy) {
+                btn.classList.add('hoy');
+            }
+
+            if (fecha && !esPasado && !esOtroMes) {
+                btn.addEventListener('click', () => seleccionarFecha(fecha, btn));
+            }
+
+            return btn;
+        }
+
+        function seleccionarFecha(fecha, btn) {
+            document.querySelectorAll('.dia-btn').forEach(b => {
+                b.classList.remove('seleccionado');
+            });
+
+            btn.classList.add('seleccionado');
+            fechaSeleccionada = fecha;
+            horaSeleccionada = null;
+
+            actualizarResumen();
+            cargarHorarios(fecha);
+        }
+
+        async function cargarHorarios(fecha) {
+            const fechaStr = fecha.toISOString().split('T')[0];
+            const horariosSection = document.getElementById('horariosSection');
+
+            horariosSection.innerHTML = '<div class="mensaje-placeholder">Cargando horarios disponibles...</div>';
+
+            try {
+                const response = await fetch(`/api/horarios/${barberoId}/${fechaStr}`);
+                const horarios = await response.json();
+
+                const diaSemanaTexto = diasSemana[fecha.getDay()];
+                const diaNumero = fecha.getDate();
+                const mesTexto = meses[fecha.getMonth()];
+
+                horariosSection.innerHTML = `
+                    <div class="section-title">Horarios Disponibles</div>
+                    <div class="fecha-seleccionada">
+                        <div class="dia-numero">${diaNumero}</div>
+                        <div class="dia-texto">${diaSemanaTexto}, ${mesTexto} ${fecha.getFullYear()}</div>
+                    </div>
+                    <div class="horarios-grid" id="horariosGrid"></div>
+                `;
+
+                const grid = document.getElementById('horariosGrid');
+
+                if (horarios.length === 0) {
+                    grid.innerHTML = '<div class="mensaje-placeholder">No hay horarios disponibles para este día</div>';
+                    return;
+                }
+
+                horarios.forEach(horario => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'horario-btn' + (horario.disponible ? '' : ' ocupado');
+                    btn.textContent = horario.hora;
+
+                    if (horario.disponible) {
+                        btn.addEventListener('click', () => seleccionarHora(horario.hora, btn));
+                    } else {
+                        btn.disabled = true;
+                    }
+
+                    grid.appendChild(btn);
+                });
+
+            } catch (error) {
+                horariosSection.innerHTML = `
+                    <div class="mensaje-placeholder">Error al cargar los horarios.<br>Por favor intenta de nuevo.</div>
+                `;
+            }
+        }
+
+        function seleccionarHora(hora, btn) {
+            document.querySelectorAll('.horario-btn').forEach(b => {
+                b.classList.remove('seleccionado');
+            });
+
+            btn.classList.add('seleccionado');
+            horaSeleccionada = hora;
+            
+            actualizarResumen();
+            actualizarProgressBar();
+            
+            document.getElementById('btnAgendar').disabled = false;
+
+            // Scroll suave optimizado para móvil
+            setTimeout(() => {
+                document.querySelector('.form-section').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start'
+                });
+            }, 100);
+        }
+
+        function actualizarResumen() {
+            const resumenDiv = document.getElementById('resumenCita');
+            
+            if (fechaSeleccionada && horaSeleccionada) {
+                resumenDiv.style.display = 'block';
+                
+                const diaSemanaTexto = diasSemana[fechaSeleccionada.getDay()];
+                const diaNumero = fechaSeleccionada.getDate();
+                const mesTexto = meses[fechaSeleccionada.getMonth()];
+                const year = fechaSeleccionada.getFullYear();
+                
+                document.getElementById('resumenFecha').textContent = 
+                    `${diaSemanaTexto}, ${diaNumero} de ${mesTexto} ${year}`;
+                document.getElementById('resumenHora').textContent = horaSeleccionada;
+            } else if (fechaSeleccionada) {
+                resumenDiv.style.display = 'block';
+                
+                const diaSemanaTexto = diasSemana[fechaSeleccionada.getDay()];
+                const diaNumero = fechaSeleccionada.getDate();
+                const mesTexto = meses[fechaSeleccionada.getMonth()];
+                const year = fechaSeleccionada.getFullYear();
+                
+                document.getElementById('resumenFecha').textContent = 
+                    `${diaSemanaTexto}, ${diaNumero} de ${mesTexto} ${year}`;
+                document.getElementById('resumenHora').textContent = '-';
+            } else {
+                resumenDiv.style.display = 'none';
+            }
+        }
+
+        function actualizarProgressBar() {
+            if (horaSeleccionada) {
+                document.querySelectorAll('.step-circle')[2].classList.add('active');
+                document.querySelectorAll('.step-line')[1].classList.add('completed');
+            }
+        }
+
+        document.getElementById('formCita').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!fechaSeleccionada || !horaSeleccionada) {
+                mostrarMensaje('Por favor selecciona una fecha y hora', 'error');
+                return;
+            }
+
+            const fechaStr = fechaSeleccionada.toISOString().split('T')[0];
+
+            const datos = {
+                barbero_id: barberoId,
+                fecha: fechaStr,
+                hora: horaSeleccionada,
+                cliente: document.getElementById('cliente').value,
+                telefono: document.getElementById('telefono').value
+            };
+
+            const btnAgendar = document.getElementById('btnAgendar');
+            const textoOriginal = btnAgendar.textContent;
+            btnAgendar.disabled = true;
+            btnAgendar.textContent = 'Agendando...';
+
+            try {
+                const response = await fetch('/api/agendar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    mostrarMensaje('¡Cita agendada exitosamente! Te esperamos en FILO.', 'exito');
+                    
+                    document.querySelectorAll('.step-circle').forEach(c => c.classList.add('completed'));
+                    document.querySelectorAll('.step-line').forEach(l => l.classList.add('completed'));
+                    
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 3000);
+                } else {
+                    mostrarMensaje('Error al agendar la cita. Por favor intenta de nuevo.', 'error');
+                    btnAgendar.disabled = false;
+                    btnAgendar.textContent = textoOriginal;
+                }
+            } catch (error) {
+                mostrarMensaje('Error de conexión. Por favor verifica tu internet.', 'error');
+                btnAgendar.disabled = false;
+                btnAgendar.textContent = textoOriginal;
+            }
+        });
+
+        function mostrarMensaje(texto, tipo) {
+            const mensaje = document.getElementById('mensaje');
+            mensaje.textContent = texto;
+            mensaje.className = `mensaje ${tipo}`;
+            mensaje.style.display = 'block';
+
+            setTimeout(() => {
+                mensaje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            if (tipo === 'error') {
+                setTimeout(() => {
+                    mensaje.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Prevenir zoom en iOS en inputs
+        document.querySelectorAll('input[type="text"], input[type="tel"]').forEach(input => {
+            input.addEventListener('focus', function() {
+                if (window.innerWidth < 768) {
+                    document.querySelector('meta[name=viewport]').setAttribute(
+                        'content', 
+                        'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
+                    );
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                if (window.innerWidth < 768) {
+                    document.querySelector('meta[name=viewport]').setAttribute(
+                        'content', 
+                        'width=device-width, initial-scale=1.0'
+                    );
+                }
+            });
+        });
+    </script>
+</body>
+</html>
