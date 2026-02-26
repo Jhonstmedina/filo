@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citas - Admin FILO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #0a0a0a; color: #e0d5c7; min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 30%, rgba(196,165,114,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(196,165,114,0.05) 0%, transparent 50%); pointer-events: none; }
+
+        .admin-nav { background: rgba(15,15,15,0.95); border-bottom: 1px solid rgba(196,165,114,0.15); padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; letter-spacing: 6px; color: #e0d5c7; text-decoration: none; }
+        .nav-brand span { font-size: 11px; color: #c4a572; letter-spacing: 2px; display: block; font-family: 'Montserrat', sans-serif; font-weight: 500; }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #a89f91; text-decoration: none; font-size: 12px; letter-spacing: 1px; padding: 10px 16px; border-radius: 8px; transition: all 0.3s; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { color: #c4a572; background: rgba(196,165,114,0.1); }
+        .nav-link.logout { color: #f44336; border: 1px solid rgba(244,67,54,0.3); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; position: relative; z-index: 1; }
+        .page-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 400; color: #e0d5c7; letter-spacing: 3px; margin-bottom: 8px; }
+        .page-subtitle { color: #8a8173; font-size: 13px; letter-spacing: 1px; margin-bottom: 35px; }
+
+        .flash { padding: 14px 18px; border-radius: 12px; margin-bottom: 25px; font-size: 13px; font-weight: 500; }
+        .flash.error { background: rgba(244,67,54,0.12); border: 1px solid rgba(244,67,54,0.3); color: #f44336; }
+        .flash.exito { background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.3); color: #4caf50; }
+
+        /* FILTRO FECHA */
+        .filtro-section {
+            background: linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(35,35,35,0.95) 100%);
+            border: 1px solid rgba(196,165,114,0.15);
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filtro-label { font-size: 12px; color: #c4a572; letter-spacing: 1.5px; font-weight: 600; text-transform: uppercase; }
+
+        input[type="date"] {
+            padding: 12px 16px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(196,165,114,0.2);
+            border-radius: 10px;
+            color: #e0d5c7;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+        input[type="date"]:focus { outline: none; border-color: #c4a572; }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
+
+        .btn-filtro {
+            padding: 12px 24px;
+            background: rgba(196,165,114,0.15);
+            color: #c4a572;
+            border: 1px solid rgba(196,165,114,0.3);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .btn-filtro:hover { background: rgba(196,165,114,0.25); }
+        .btn-filtro.hoy { background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%); color: #0a0a0a; border-color: #c4a572; }
+
+        .fecha-nav { display: flex; gap: 8px; margin-left: auto; }
+        .btn-nav-fecha {
+            padding: 10px 14px;
+            background: rgba(196,165,114,0.1);
+            color: #a89f91;
+            border: 1px solid rgba(196,165,114,0.2);
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        .btn-nav-fecha:hover { color: #c4a572; border-color: rgba(196,165,114,0.4); }
+
+        /* TABLA */
+        .section-card {
+            background: linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(35,35,35,0.95) 100%);
+            border: 1px solid rgba(196,165,114,0.15);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+        }
+
+        .tabla-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 14px 16px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #8a8173; border-bottom: 1px solid rgba(196,165,114,0.15); font-weight: 600; white-space: nowrap; }
+        td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid rgba(196,165,114,0.08); color: #e0d5c7; }
+        tr:hover td { background: rgba(196,165,114,0.04); }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .badge.confirmada { background: rgba(76,175,80,0.15); color: #4caf50; border: 1px solid rgba(76,175,80,0.3); }
+        .badge.cancelada { background: rgba(244,67,54,0.15); color: #f44336; border: 1px solid rgba(244,67,54,0.3); }
+        .badge.completada { background: rgba(196,165,114,0.15); color: #c4a572; border: 1px solid rgba(196,165,114,0.3); }
+
+        .btn-cancelar { padding: 6px 14px; background: rgba(244,67,54,0.1); color: #f44336; border: 1px solid rgba(244,67,54,0.3); border-radius: 6px; font-size: 10px; font-weight: 600; letter-spacing: 1px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; }
+        .btn-cancelar:hover { background: rgba(244,67,54,0.2); }
+
+        .td-telefono { white-space: nowrap; }
+        .td-telefono a { color: #4caf50; text-decoration: none; }
+        .td-telefono a:hover { text-decoration: underline; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #6a6358; font-size: 13px; letter-spacing: 1px; }
+
+        @media (max-width: 768px) {
+            .admin-nav { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-links { justify-content: center; }
+            .page-title { font-size: 28px; }
+            .filtro-section { flex-direction: column; align-items: stretch; }
+            .fecha-nav { margin-left: 0; justify-content: center; }
+            .section-card { padding: 20px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-brand">FILO <span>Panel Admin</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('admin_barberos') }}" class="nav-link">Barberos</a>
+            <a href="{{ url_for('admin_servicios') }}" class="nav-link">Servicios</a>
+            <a href="{{ url_for('admin_citas') }}" class="nav-link active">Citas</a>
+            <a href="{{ url_for('index') }}" class="nav-link">Ver Sitio</a>
+            <a href="{{ url_for('logout') }}" class="nav-link logout">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h1 class="page-title">Citas</h1>
+        <p class="page-subtitle">Consulta y gestiona las citas del día</p>
+
+        <!-- Filtro de fecha -->
+        <div class="filtro-section">
+            <span class="filtro-label">Fecha:</span>
+            <form id="filtroForm" style="display:flex; gap:10px; align-items:center;">
+                <input type="date" id="fechaInput" name="fecha" value="{{ fecha }}">
+                <button type="submit" class="btn-filtro">Buscar</button>
+            </form>
+            <a href="{{ url_for('admin_citas') }}" class="btn-filtro hoy">Hoy</a>
+
+            <div class="fecha-nav">
+                <a href="{{ url_for('admin_citas', fecha=fecha_anterior) }}" class="btn-nav-fecha">←</a>
+                <a href="{{ url_for('admin_citas', fecha=fecha_siguiente) }}" class="btn-nav-fecha">→</a>
+            </div>
+        </div>
+
+        <!-- Tabla de citas -->
+        <div class="section-card">
+            {% if citas %}
+            <div class="tabla-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Barbero</th>
+                            <th>Servicio</th>
+                            <th>Duración</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas %}
+                        <tr>
+                            <td><strong>{{ cita.hora }}</strong></td>
+                            <td>{{ cita.cliente }}</td>
+                            <td class="td-telefono">
+                                <a href="https://wa.me/{{ cita.telefono | replace(' ', '') | replace('+', '') }}" target="_blank">
+                                    {{ cita.telefono }}
+                                </a>
+                            </td>
+                            <td>{{ cita.barbero_nombre }}</td>
+                            <td>{{ cita.servicio_nombre }}</td>
+                            <td>{{ cita.duracion_min }} min</td>
+                            <td><span class="badge {{ cita.estado }}">{{ cita.estado }}</span></td>
+                            <td>
+                                {% if cita.estado == 'confirmada' %}
+                                <form method="POST" action="{{ url_for('admin_cancelar_cita', cita_id=cita.id) }}"
+                                      onsubmit="return confirm('¿Cancelar esta cita?')">
+                                    <button type="submit" class="btn-cancelar">Cancelar</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">No hay citas para esta fecha</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('filtroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const fecha = document.getElementById('fechaInput').value;
+            if (fecha) {
+                window.location.href = `{{ url_for('admin_citas') }}?fecha=${fecha}`;
+            }
+        });
+    </script>
+</body>
+</html>

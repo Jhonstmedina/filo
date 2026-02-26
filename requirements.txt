@@ -1,0 +1,12 @@
+flask
+python-dotenv
+
+# Base de datos (sqlite3 viene con Python, no necesita paquete)
+
+# Google APIs (Fase 3 — descomentar cuando se necesiten)
+# gspread==6.1.4
+# google-auth==2.37.0
+# google-api-python-client==2.159.0
+
+# Producción (descomentar para deploy)
+# gunicorn==23.0.0

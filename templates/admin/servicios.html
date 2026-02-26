@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicios - Admin FILO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #0a0a0a; color: #e0d5c7; min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 30%, rgba(196,165,114,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(196,165,114,0.05) 0%, transparent 50%); pointer-events: none; }
+
+        .admin-nav { background: rgba(15,15,15,0.95); border-bottom: 1px solid rgba(196,165,114,0.15); padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; letter-spacing: 6px; color: #e0d5c7; text-decoration: none; }
+        .nav-brand span { font-size: 11px; color: #c4a572; letter-spacing: 2px; display: block; font-family: 'Montserrat', sans-serif; font-weight: 500; }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #a89f91; text-decoration: none; font-size: 12px; letter-spacing: 1px; padding: 10px 16px; border-radius: 8px; transition: all 0.3s; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { color: #c4a572; background: rgba(196,165,114,0.1); }
+        .nav-link.logout { color: #f44336; border: 1px solid rgba(244,67,54,0.3); }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; position: relative; z-index: 1; }
+        .page-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 400; color: #e0d5c7; letter-spacing: 3px; margin-bottom: 8px; }
+        .page-subtitle { color: #8a8173; font-size: 13px; letter-spacing: 1px; margin-bottom: 35px; }
+
+        .flash { padding: 14px 18px; border-radius: 12px; margin-bottom: 25px; font-size: 13px; font-weight: 500; }
+        .flash.error { background: rgba(244,67,54,0.12); border: 1px solid rgba(244,67,54,0.3); color: #f44336; }
+        .flash.exito { background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.3); color: #4caf50; }
+
+        .top-actions { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+        .btn-crear { display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%); color: #0a0a0a; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; transition: all 0.3s; box-shadow: 0 8px 25px rgba(196,165,114,0.3); }
+        .btn-crear:hover { transform: translateY(-2px); box-shadow: 0 12px 35px rgba(196,165,114,0.5); }
+
+        .servicios-list { display: grid; gap: 16px; }
+        .servicio-card { background: linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(35,35,35,0.95) 100%); border: 1px solid rgba(196,165,114,0.15); border-radius: 16px; padding: 25px; display: flex; align-items: center; gap: 20px; transition: all 0.3s; }
+        .servicio-card:hover { border-color: rgba(196,165,114,0.3); }
+        .servicio-card.inactivo { opacity: 0.5; }
+
+        .servicio-icon { width: 50px; height: 50px; border-radius: 12px; background: rgba(196,165,114,0.1); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .servicio-info { flex: 1; min-width: 0; }
+        .servicio-nombre { font-size: 16px; font-weight: 600; color: #e0d5c7; margin-bottom: 4px; }
+        .servicio-desc { font-size: 12px; color: #8a8173; margin-bottom: 6px; }
+        .servicio-meta { font-size: 12px; color: #a89f91; display: flex; gap: 15px; flex-wrap: wrap; }
+        .servicio-meta strong { color: #c4a572; }
+
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .badge.activo { background: rgba(76,175,80,0.15); color: #4caf50; }
+        .badge.inactivo { background: rgba(244,67,54,0.15); color: #f44336; }
+        .badge.libre { background: rgba(171,71,188,0.15); color: #ab47bc; }
+
+        .servicio-acciones { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+        .btn-accion { padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 600; letter-spacing: 1px; cursor: pointer; border: none; font-family: 'Montserrat', sans-serif; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .btn-accion.editar { background: rgba(196,165,114,0.15); color: #c4a572; border: 1px solid rgba(196,165,114,0.3); }
+        .btn-accion.editar:hover { background: rgba(196,165,114,0.25); }
+        .btn-accion.toggle { background: rgba(255,152,0,0.15); color: #ff9800; border: 1px solid rgba(255,152,0,0.3); }
+        .btn-accion.toggle:hover { background: rgba(255,152,0,0.25); }
+        .btn-accion.eliminar { background: rgba(244,67,54,0.15); color: #f44336; border: 1px solid rgba(244,67,54,0.3); }
+        .btn-accion.eliminar:hover { background: rgba(244,67,54,0.25); }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #6a6358; font-size: 13px; }
+
+        @media (max-width: 768px) {
+            .admin-nav { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-links { justify-content: center; }
+            .servicio-card { flex-direction: column; text-align: center; }
+            .servicio-acciones { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-brand">FILO <span>Panel Admin</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('admin_barberos') }}" class="nav-link">Barberos</a>
+            <a href="{{ url_for('admin_servicios') }}" class="nav-link active">Servicios</a>
+            <a href="{{ url_for('admin_citas') }}" class="nav-link">Citas</a>
+            <a href="{{ url_for('index') }}" class="nav-link">Ver Sitio</a>
+            <a href="{{ url_for('logout') }}" class="nav-link logout">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h1 class="page-title">Servicios Globales</h1>
+        <p class="page-subtitle">Servicios compartidos que se asignan a los barberos</p>
+
+        <div class="top-actions">
+            <a href="{{ url_for('admin_crear_servicio') }}" class="btn-crear">+ Nuevo Servicio</a>
+        </div>
+
+        {% if servicios %}
+        <div class="servicios-list">
+            {% for s in servicios %}
+            <div class="servicio-card {% if not s.activo %}inactivo{% endif %}">
+                <div class="servicio-icon">✂️</div>
+                <div class="servicio-info">
+                    <div class="servicio-nombre">
+                        {{ s.nombre }}
+                        {% if s.es_estilo_libre %}<span class="badge libre">Personalizado</span>{% endif %}
+                    </div>
+                    <div class="servicio-desc">{{ s.descripcion }}</div>
+                    <div class="servicio-meta">
+                        <span><strong>{{ s.duracion_min }}</strong> min</span>
+                        <span><strong>${{ "{:,.0f}".format(s.precio) }}</strong> COP</span>
+                        <span class="badge {% if s.activo %}activo{% else %}inactivo{% endif %}">{{ 'Activo' if s.activo else 'Inactivo' }}</span>
+                    </div>
+                </div>
+                <div class="servicio-acciones">
+                    <a href="{{ url_for('admin_editar_servicio', servicio_id=s.id) }}" class="btn-accion editar">Editar</a>
+                    <form method="POST" action="{{ url_for('admin_toggle_servicio', servicio_id=s.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-accion toggle">{{ 'Desactivar' if s.activo else 'Activar' }}</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin_eliminar_servicio', servicio_id=s.id) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar este servicio? Se quitará de todos los barberos.')">
+                        <button type="submit" class="btn-accion eliminar">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No hay servicios globales. Crea el primero con el botón de arriba.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

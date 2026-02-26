@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FILO - Próximamente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* =================================================================
+           RESET & BASE
+           ================================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #080808; /* Fondo oscuro profundo */
+            color: #e0d5c7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(196, 165, 114, 0.05) 0%, transparent 60%),
+                radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            padding: 0 20px;
+            text-align: center;
+            margin-top: 12vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        /* =================================================================
+           LOGO INTEGRATION
+           ================================================================= */
+        .logo-wrapper {
+            margin-bottom: 50px;
+            position: relative;
+            animation: floatLogo 6s ease-in-out infinite;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Resplandor sutil detrás del logo */
+        .logo-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(196, 165, 114, 0.15) 0%, transparent 70%);
+            filter: blur(25px);
+            z-index: -1;
+        }
+
+        .logo-img {
+            max-width: 280px;
+            height: auto;
+            /* Esta propiedad hace la magia: funde el fondo oscuro de tu JPG con el fondo de la web */
+            mix-blend-mode: lighten; 
+            opacity: 0.95;
+        }
+
+        /* =================================================================
+           HERO TEXTS
+           ================================================================= */
+        .badge-soon {
+            display: inline-block;
+            background: transparent;
+            border: 1px solid rgba(196, 165, 114, 0.4);
+            color: #c4a572;
+            padding: 8px 25px;
+            border-radius: 50px;
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 48px;
+            font-weight: 300;
+            line-height: 1.2;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        h1 span {
+            color: #c4a572;
+            font-style: italic;
+        }
+
+        .hero-text {
+            color: #a89f91;
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 700px;
+            margin: 0 auto 80px;
+            letter-spacing: 0.5px;
+            font-weight: 300;
+        }
+
+        /* =================================================================
+           FEATURES GRID (Automated System Highlights)
+           ================================================================= */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 80px;
+            width: 100%;
+        }
+
+        .feature-item {
+            padding: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Líneas separadoras sutiles en desktop */
+        @media (min-width: 768px) {
+            .feature-item:not(:last-child)::after {
+                content: '';
+                position: absolute;
+                top: 20%;
+                right: -20px;
+                width: 1px;
+                height: 60%;
+                background: linear-gradient(180deg, transparent, rgba(196, 165, 114, 0.2), transparent);
+            }
+        }
+
+        .feature-icon {
+            font-size: 28px;
+            color: #c4a572;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .feature-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            color: #e0d5c7;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .feature-desc {
+            font-size: 13px;
+            color: #8a8173;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* =================================================================
+           FOOTER
+           ================================================================= */
+        footer {
+            padding: 40px 20px;
+            font-size: 10px;
+            color: #4a453e;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-align: center;
+            width: 100%;
+            border-top: 1px solid rgba(255,255,255,0.03);
+        }
+
+        /* =================================================================
+           ANIMATIONS
+           ================================================================= */
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(25px);
+            animation: fadeInUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.3s; }
+        .delay-2 { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            .hero-text { font-size: 14px; padding: 0 10px; }
+            .logo-img { max-width: 220px; }
+            .features-grid { gap: 50px; }
+            .container { margin-top: 8vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="logo-wrapper fade-in">
+            <img src="{{ url_for('static', filename='img/filo_logo.jpg') }}" alt="FILO Logo" class="logo-img">
+        </div>
+
+        <div class="fade-in delay-1">
+            <span class="badge-soon">Plataforma en Desarrollo</span>
+            <h1>El verdadero lujo es <br><span>ser dueño de tu tiempo.</span></h1>
+            <p class="hero-text">
+                En FILO entendemos que tu agenda es exigente. Por ello, estamos perfeccionando nuestro nuevo motor de reservas inteligente. Muy pronto, asegurar tu espacio con nuestros Master Barbers será un proceso rápido, preciso y sin intermediarios.
+            </p>
+        </div>
+
+        <div class="features-grid fade-in delay-2">
+            
+            <div class="feature-item">
+                <div class="feature-icon">❖</div>
+                <h3 class="feature-title">Autogestión Total</h3>
+                <p class="feature-desc">
+                    Selecciona a tu profesional de preferencia y el servicio deseado directamente desde tu dispositivo, con total autonomía.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">⏱</div>
+                <h3 class="feature-title">Agenda Dinámica</h3>
+                <p class="feature-desc">
+                    Visualiza un calendario en tiempo real con nuestras franjas horarias exactas. Sin llamadas en espera, solo disponibilidad real.
+                </p>
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">✆</div>
+                <h3 class="feature-title">Confirmación Vía WhatsApp</h3>
+                <p class="feature-desc">
+                    Al completar tu reserva, recibirás instantáneamente los detalles de tu cita de forma automatizada y directa a tu teléfono.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer class="fade-in delay-2">
+        © 2026 FILO - The Cut of Kings. Elevando el estándar.
+    </footer>
+
+</body>
+</html>

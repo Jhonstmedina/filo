@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barberos - Admin FILO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #0a0a0a;
+            color: #e0d5c7;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(196, 165, 114, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(196, 165, 114, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ====== NAV ====== */
+        .admin-nav {
+            background: rgba(15, 15, 15, 0.95);
+            border-bottom: 1px solid rgba(196, 165, 114, 0.15);
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            color: #e0d5c7;
+            text-decoration: none;
+        }
+
+        .nav-brand span {
+            font-size: 11px;
+            color: #c4a572;
+            letter-spacing: 2px;
+            display: block;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: #a89f91;
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 1px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #c4a572;
+            background: rgba(196, 165, 114, 0.1);
+        }
+
+        .nav-link.logout { color: #f44336; border: 1px solid rgba(244, 67, 54, 0.3); }
+        .nav-link.logout:hover { background: rgba(244, 67, 54, 0.1); }
+
+        /* ====== CONTENIDO ====== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 36px;
+            font-weight: 400;
+            color: #e0d5c7;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #8a8173;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 35px;
+        }
+
+        /* ====== FLASH ====== */
+        .flash {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .flash.error { background: rgba(244, 67, 54, 0.12); border: 1px solid rgba(244, 67, 54, 0.3); color: #f44336; }
+        .flash.exito { background: rgba(76, 175, 80, 0.12); border: 1px solid rgba(76, 175, 80, 0.3); color: #4caf50; }
+
+        /* ====== BARBEROS GRID ====== */
+        .barberos-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .barbero-row {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(35, 35, 35, 0.95) 100%);
+            border: 1px solid rgba(196, 165, 114, 0.15);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s;
+        }
+
+        .barbero-row:hover {
+            border-color: rgba(196, 165, 114, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .barbero-row.pendiente {
+            border-left: 4px solid #ff9800;
+        }
+
+        .barbero-row.deshabilitado {
+            opacity: 0.5;
+            border-left: 4px solid #f44336;
+        }
+
+        .barbero-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(196, 165, 114, 0.3);
+            flex-shrink: 0;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .barbero-avatar-placeholder {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid rgba(196, 165, 114, 0.3);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(196, 165, 114, 0.1);
+            color: #c4a572;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .barbero-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .barbero-nombre {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: #e0d5c7;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .barbero-detalle {
+            font-size: 12px;
+            color: #8a8173;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .barbero-detalle strong {
+            color: #c4a572;
+            font-weight: 500;
+        }
+
+        .barbero-estado {
+            margin-top: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .badge.activo { background: rgba(76, 175, 80, 0.15); color: #4caf50; border: 1px solid rgba(76, 175, 80, 0.3); }
+        .badge.pendiente { background: rgba(255, 152, 0, 0.15); color: #ff9800; border: 1px solid rgba(255, 152, 0, 0.3); }
+        .badge.deshabilitado { background: rgba(244, 67, 54, 0.15); color: #f44336; border: 1px solid rgba(244, 67, 54, 0.3); }
+
+        /* ====== ACCIONES ====== */
+        .barbero-acciones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .btn-accion {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-accion.aprobar {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        .btn-accion.aprobar:hover { background: rgba(76, 175, 80, 0.25); }
+
+        .btn-accion.editar {
+            background: rgba(196, 165, 114, 0.15);
+            color: #c4a572;
+            border: 1px solid rgba(196, 165, 114, 0.3);
+        }
+        .btn-accion.editar:hover { background: rgba(196, 165, 114, 0.25); }
+
+        .btn-accion.deshabilitar {
+            background: rgba(255, 152, 0, 0.15);
+            color: #ff9800;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        .btn-accion.deshabilitar:hover { background: rgba(255, 152, 0, 0.25); }
+
+        .btn-accion.activar {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4caf50;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        .btn-accion.activar:hover { background: rgba(76, 175, 80, 0.25); }
+
+        .btn-accion.eliminar {
+            background: rgba(244, 67, 54, 0.15);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        .btn-accion.eliminar:hover { background: rgba(244, 67, 54, 0.25); }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6a6358;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        /* ====== CONFIRM DIALOG ====== */
+        .confirm-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confirm-overlay.active { display: flex; }
+
+        .confirm-box {
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.98) 0%, rgba(35, 35, 35, 0.98) 100%);
+            border: 1px solid rgba(196, 165, 114, 0.2);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .confirm-box p {
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .confirm-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .confirm-btns button {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .confirm-btns .btn-cancel {
+            background: rgba(138, 129, 115, 0.2);
+            color: #a89f91;
+        }
+
+        .confirm-btns .btn-confirm-delete {
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            .admin-nav { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-links { justify-content: center; }
+            .page-title { font-size: 28px; }
+
+            .barbero-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .barbero-acciones { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-brand">
+            FILO
+            <span>Panel Admin</span>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('admin_barberos') }}" class="nav-link active">Barberos</a>
+            <a href="{{ url_for('admin_servicios') }}" class="nav-link">Servicios</a>
+            <a href="{{ url_for('admin_citas') }}" class="nav-link">Citas</a>
+            <a href="{{ url_for('index') }}" class="nav-link">Ver Sitio</a>
+            <a href="{{ url_for('logout') }}" class="nav-link logout">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <h1 class="page-title">Barberos</h1>
+        <p class="page-subtitle">Gestiona el equipo de barberos</p>
+
+        {% if barberos %}
+        <div class="barberos-grid">
+            {% for barbero in barberos %}
+            <div class="barbero-row {% if barbero.activo == 0 %}pendiente{% elif barbero.activo == 2 %}deshabilitado{% endif %}">
+
+                <!-- Avatar -->
+                {% if barbero.imagen %}
+                    <img src="{{ barbero.imagen }}" alt="{{ barbero.nombre }}" class="barbero-avatar">
+                {% else %}
+                    <div class="barbero-avatar-placeholder">{{ barbero.nombre[0] }}</div>
+                {% endif %}
+
+                <!-- Info -->
+                <div class="barbero-info">
+                    <div class="barbero-nombre">{{ barbero.nombre }}</div>
+                    <div class="barbero-detalle"><strong>Especialidad:</strong> {{ barbero.especialidad }}</div>
+                    <div class="barbero-detalle"><strong>Experiencia:</strong> {{ barbero.experiencia }}</div>
+                    {% if barbero.email %}
+                        <div class="barbero-detalle"><strong>Email:</strong> {{ barbero.email }}</div>
+                    {% endif %}
+                    <div class="barbero-estado">
+                        {% if barbero.activo == 0 %}
+                            <span class="badge pendiente">Pendiente</span>
+                        {% elif barbero.activo == 1 %}
+                            <span class="badge activo">Activo</span>
+                        {% else %}
+                            <span class="badge deshabilitado">Deshabilitado</span>
+                        {% endif %}
+
+                        {% if barbero.calendar_id %}
+                            <span class="badge activo" style="margin-left: 6px;">📅 Calendar</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Acciones -->
+                <div class="barbero-acciones">
+                    {% if barbero.activo == 0 %}
+                        <form method="POST" action="{{ url_for('admin_aprobar_barbero', barbero_id=barbero.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-accion aprobar">Aprobar</button>
+                        </form>
+                    {% endif %}
+
+                    {% if barbero.activo == 1 %}
+                        <a href="{{ url_for('admin_editar_barbero', barbero_id=barbero.id) }}" class="btn-accion editar">Editar</a>
+                        <form method="POST" action="{{ url_for('admin_deshabilitar_barbero', barbero_id=barbero.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-accion deshabilitar">Deshabilitar</button>
+                        </form>
+                    {% endif %}
+
+                    {% if barbero.activo == 2 %}
+                        <form method="POST" action="{{ url_for('admin_activar_barbero', barbero_id=barbero.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-accion activar">Activar</button>
+                        </form>
+                    {% endif %}
+
+                    <button class="btn-accion eliminar" onclick="confirmarEliminar({{ barbero.id }}, '{{ barbero.nombre }}')">Eliminar</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">No hay barberos registrados</div>
+        {% endif %}
+    </div>
+
+    <!-- Confirm delete dialog -->
+    <div class="confirm-overlay" id="confirmOverlay">
+        <div class="confirm-box">
+            <p>¿Estás seguro de eliminar a <strong id="confirmNombre"></strong>?<br>Se borrarán todas sus citas, servicios y horarios.</p>
+            <div class="confirm-btns">
+                <button class="btn-cancel" onclick="cerrarConfirm()">Cancelar</button>
+                <form id="formEliminar" method="POST" style="display:inline;">
+                    <button type="submit" class="btn-confirm-delete">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmarEliminar(barberoId, nombre) {
+            document.getElementById('confirmNombre').textContent = nombre;
+            document.getElementById('formEliminar').action = `/admin/barberos/${barberoId}/eliminar`;
+            document.getElementById('confirmOverlay').classList.add('active');
+        }
+
+        function cerrarConfirm() {
+            document.getElementById('confirmOverlay').classList.remove('active');
+        }
+
+        document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+            if (e.target === this) cerrarConfirm();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Barbero - Admin FILO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #0a0a0a; color: #e0d5c7; min-height: 100vh; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 20% 30%, rgba(196,165,114,0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(196,165,114,0.05) 0%, transparent 50%); pointer-events: none; }
+
+        .admin-nav { background: rgba(15,15,15,0.95); border-bottom: 1px solid rgba(196,165,114,0.15); padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(20px); position: sticky; top: 0; z-index: 100; }
+        .nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; letter-spacing: 6px; color: #e0d5c7; text-decoration: none; }
+        .nav-brand span { font-size: 11px; color: #c4a572; letter-spacing: 2px; display: block; font-family: 'Montserrat', sans-serif; font-weight: 500; }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #a89f91; text-decoration: none; font-size: 12px; letter-spacing: 1px; padding: 10px 16px; border-radius: 8px; transition: all 0.3s; font-weight: 500; }
+        .nav-link:hover, .nav-link.active { color: #c4a572; background: rgba(196,165,114,0.1); }
+        .nav-link.logout { color: #f44336; border: 1px solid rgba(244,67,54,0.3); }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; position: relative; z-index: 1; }
+        .page-header { display: flex; align-items: center; gap: 15px; margin-bottom: 35px; }
+        .btn-back { color: #a89f91; text-decoration: none; font-size: 13px; padding: 10px 18px; border: 1px solid rgba(196,165,114,0.2); border-radius: 8px; transition: all 0.3s; }
+        .btn-back:hover { color: #c4a572; border-color: rgba(196,165,114,0.4); }
+        .page-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 400; color: #e0d5c7; letter-spacing: 2px; }
+
+        .flash { padding: 14px 18px; border-radius: 12px; margin-bottom: 25px; font-size: 13px; font-weight: 500; }
+        .flash.error { background: rgba(244,67,54,0.12); border: 1px solid rgba(244,67,54,0.3); color: #f44336; }
+        .flash.exito { background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.3); color: #4caf50; }
+
+        .section-card { background: linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(35,35,35,0.95) 100%); border: 1px solid rgba(196,165,114,0.15); border-radius: 20px; padding: 30px; backdrop-filter: blur(20px); margin-bottom: 25px; }
+        .section-label { font-size: 12px; letter-spacing: 2px; color: #c4a572; text-transform: uppercase; font-weight: 600; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(196,165,114,0.1); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .form-group { position: relative; }
+        label { display: block; margin-bottom: 10px; color: #c4a572; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; }
+        input[type="text"], input[type="email"], input[type="number"] { width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(196,165,114,0.2); border-radius: 12px; color: #e0d5c7; font-size: 14px; font-family: 'Montserrat', sans-serif; transition: all 0.3s; }
+        input:focus { outline: none; border-color: #c4a572; background: rgba(0,0,0,0.6); box-shadow: 0 0 0 3px rgba(196,165,114,0.1); }
+        input::placeholder { color: #6a6358; }
+
+        .foto-section { display: flex; align-items: center; gap: 25px; margin-bottom: 20px; }
+        .foto-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(196,165,114,0.3); background: rgba(0,0,0,0.3); }
+        .foto-placeholder { width: 100px; height: 100px; border-radius: 50%; border: 3px dashed rgba(196,165,114,0.3); display: flex; align-items: center; justify-content: center; background: rgba(196,165,114,0.05); color: #6a6358; font-size: 12px; text-align: center; line-height: 1.4; }
+        input[type="file"] { width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(196,165,114,0.3); border-radius: 12px; color: #a89f91; font-size: 12px; font-family: 'Montserrat', sans-serif; cursor: pointer; }
+        input[type="file"]::file-selector-button { background: rgba(196,165,114,0.15); color: #c4a572; border: 1px solid rgba(196,165,114,0.3); padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; margin-right: 10px; font-family: 'Montserrat', sans-serif; }
+        .foto-hint { font-size: 11px; color: #6a6358; margin-top: 8px; }
+
+        .servicio-check-row { display: flex; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid rgba(196,165,114,0.08); }
+        .servicio-check-row:last-child { border-bottom: none; }
+        .checkbox-custom { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
+        .checkbox-custom input { opacity: 0; width: 0; height: 0; position: absolute; }
+        .checkbox-custom .checkmark { position: absolute; top: 0; left: 0; width: 22px; height: 22px; background: rgba(0,0,0,0.4); border: 2px solid rgba(196,165,114,0.3); border-radius: 6px; transition: all 0.2s; cursor: pointer; }
+        .checkbox-custom input:checked + .checkmark { background: rgba(196,165,114,0.3); border-color: #c4a572; }
+        .checkbox-custom input:checked + .checkmark::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); color: #c4a572; font-size: 14px; font-weight: 700; }
+        .servicio-check-info { flex: 1; }
+        .servicio-check-nombre { font-size: 14px; font-weight: 600; color: #e0d5c7; }
+        .servicio-check-meta { font-size: 11px; color: #8a8173; margin-top: 2px; }
+        .badge-tipo { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; letter-spacing: 1px; font-weight: 600; margin-left: 8px; }
+        .badge-tipo.global { background: rgba(100,181,246,0.15); color: #64b5f6; }
+        .badge-tipo.unico { background: rgba(196,165,114,0.15); color: #c4a572; }
+        .badge-tipo.libre { background: rgba(171,71,188,0.15); color: #ab47bc; }
+
+        .servicio-unico-row { display: flex; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid rgba(196,165,114,0.08); }
+        .servicio-unico-row:last-child { border-bottom: none; }
+        .servicio-precio-input { width: 130px; flex-shrink: 0; }
+        .servicio-precio-input input { text-align: right; }
+        .empty-hint { text-align: center; padding: 20px; color: #6a6358; font-size: 12px; }
+
+        .btn-add-unico { padding: 12px 28px; background: rgba(196,165,114,0.1); color: #c4a572; border: 1px dashed rgba(196,165,114,0.4); border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; }
+        .btn-add-unico:hover { background: rgba(196,165,114,0.2); border-style: solid; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: linear-gradient(135deg, rgba(26,26,26,0.99) 0%, rgba(35,35,35,0.99) 100%); border: 1px solid rgba(196,165,114,0.25); border-radius: 24px; padding: 35px; width: 90%; max-width: 480px; box-shadow: 0 30px 80px rgba(0,0,0,0.8); }
+        .modal-header { text-align: center; margin-bottom: 25px; }
+        .modal-header h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 400; color: #e0d5c7; letter-spacing: 2px; margin-bottom: 6px; }
+        .modal-header p { font-size: 12px; color: #8a8173; letter-spacing: 1px; }
+        .modal-body .form-group { margin-bottom: 18px; }
+        .modal-footer { display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(196,165,114,0.1); }
+        .btn-modal-cancel { padding: 12px 24px; background: rgba(138,129,115,0.15); color: #a89f91; border: 1px solid rgba(138,129,115,0.3); border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; }
+        .btn-modal-cancel:hover { background: rgba(138,129,115,0.25); }
+        .btn-modal-confirm { padding: 12px 28px; background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%); color: #0a0a0a; border: none; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 1px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; box-shadow: 0 8px 20px rgba(196,165,114,0.3); }
+        .btn-modal-confirm:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(196,165,114,0.5); }
+
+        .horario-dia { display: flex; align-items: center; gap: 15px; padding: 14px 0; border-bottom: 1px solid rgba(196,165,114,0.08); }
+        .horario-dia:last-child { border-bottom: none; }
+        .horario-dia-nombre { width: 110px; font-size: 14px; font-weight: 600; color: #e0d5c7; flex-shrink: 0; }
+        .horario-inputs { display: flex; align-items: center; gap: 10px; flex: 1; }
+        .horario-inputs input[type="time"] { padding: 10px 14px; background: rgba(0,0,0,0.4); border: 1px solid rgba(196,165,114,0.2); border-radius: 10px; color: #e0d5c7; font-size: 14px; font-family: 'Montserrat', sans-serif; width: 140px; }
+        .horario-inputs input[type="time"]:focus { outline: none; border-color: #c4a572; }
+        .horario-sep { color: #6a6358; font-size: 13px; font-weight: 500; }
+        .toggle-switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: rgba(138,129,115,0.3); border-radius: 26px; transition: 0.3s; }
+        .toggle-slider::before { content: ''; position: absolute; height: 20px; width: 20px; left: 3px; bottom: 3px; background: #e0d5c7; border-radius: 50%; transition: 0.3s; }
+        .toggle-switch input:checked + .toggle-slider { background: rgba(76,175,80,0.5); }
+        .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+        .dia-cerrado { font-size: 13px; color: #6a6358; font-style: italic; }
+
+        .btn-guardar { width: 100%; padding: 18px; background: linear-gradient(135deg, #c4a572 0%, #b8935a 100%); color: #0a0a0a; border: none; border-radius: 50px; font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; box-shadow: 0 12px 35px rgba(196,165,114,0.4); margin-top: 10px; }
+        .btn-guardar:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(196,165,114,0.6); }
+        .btn-guardar:active { transform: scale(0.97); }
+
+        .btn-guardar-horarios { padding: 14px 30px; background: rgba(196,165,114,0.15); color: #c4a572; border: 1px solid rgba(196,165,114,0.3); border-radius: 10px; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s; margin-top: 20px; }
+        .btn-guardar-horarios:hover { background: rgba(196,165,114,0.25); }
+        .msg-horarios { font-size: 13px; margin-top: 12px; display: none; font-weight: 500; }
+        .msg-horarios.ok { color: #4caf50; display: block; }
+        .msg-horarios.fail { color: #f44336; display: block; }
+
+        @media (max-width: 768px) {
+            .admin-nav { flex-direction: column; gap: 15px; padding: 15px; }
+            .nav-links { justify-content: center; }
+            .form-row { grid-template-columns: 1fr; }
+            .foto-section { flex-direction: column; text-align: center; }
+            .servicio-check-row, .servicio-unico-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .servicio-precio-input { width: 100%; }
+            .horario-dia { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .horario-inputs input[type="time"] { width: 120px; }
+            .modal-box { padding: 25px; }
+            .modal-footer { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="admin-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="nav-brand">FILO <span>Panel Admin</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('admin_barberos') }}" class="nav-link active">Barberos</a>
+            <a href="{{ url_for('admin_servicios') }}" class="nav-link">Servicios</a>
+            <a href="{{ url_for('admin_citas') }}" class="nav-link">Citas</a>
+            <a href="{{ url_for('index') }}" class="nav-link">Ver Sitio</a>
+            <a href="{{ url_for('logout') }}" class="nav-link logout">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="page-header">
+            <a href="{{ url_for('admin_barberos') }}" class="btn-back">← Volver</a>
+            <h1 class="page-title">{{ barbero.nombre }}</h1>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_editar_barbero', barbero_id=barbero.id) }}" enctype="multipart/form-data">
+
+            <!-- ===== DATOS + FOTO ===== -->
+            <div class="section-card">
+                <div class="section-label">Datos del Barbero</div>
+                <div class="foto-section">
+                    {% if barbero.imagen %}
+                        <img src="{{ barbero.imagen }}" alt="{{ barbero.nombre }}" class="foto-preview" id="fotoPreview">
+                    {% else %}
+                        <div class="foto-placeholder" id="fotoPreview">Sin<br>foto</div>
+                    {% endif %}
+                    <div style="flex:1;">
+                        <label for="imagen">Foto de Perfil</label>
+                        <input type="file" id="imagen" name="imagen" accept="image/png,image/jpeg,image/webp" onchange="previewFoto(this)">
+                        <div class="foto-hint">PNG, JPG o WebP. Máximo 5MB.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" id="nombre" name="nombre" value="{{ barbero.nombre }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email / Gmail</label>
+                        <input type="email" id="email" name="email" value="{{ barbero.email }}" placeholder="barbero@gmail.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="especialidad">Especialidad</label>
+                        <input type="text" id="especialidad" name="especialidad" value="{{ barbero.especialidad }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="experiencia">Experiencia</label>
+                        <input type="text" id="experiencia" name="experiencia" value="{{ barbero.experiencia }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== SERVICIOS GLOBALES ===== -->
+            <div class="section-card">
+                <div class="section-label">Servicios Globales — Asignar a este barbero</div>
+                {% if servicios_globales %}
+                    {% for sg in servicios_globales %}
+                    <div class="servicio-check-row">
+                        <label class="checkbox-custom">
+                            <input type="checkbox" name="global_{{ sg.id }}" value="1"
+                                   {% if sg.id in ids_asignados %}checked{% endif %}>
+                            <span class="checkmark"></span>
+                        </label>
+                        <div class="servicio-check-info">
+                            <div class="servicio-check-nombre">
+                                {{ sg.nombre }}
+                                <span class="badge-tipo global">Global</span>
+                                {% if sg.es_estilo_libre %}<span class="badge-tipo libre">Personalizado</span>{% endif %}
+                            </div>
+                            <div class="servicio-check-meta">${{ "{:,.0f}".format(sg.precio) }} COP · {{ sg.duracion_min }} min · {{ sg.descripcion }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-hint">No hay servicios globales. <a href="{{ url_for('admin_servicios') }}" style="color:#c4a572;">Crear uno</a></div>
+                {% endif %}
+            </div>
+
+            <!-- ===== SERVICIOS ÚNICOS ===== -->
+            <div class="section-card">
+                <div class="section-label">Servicios Únicos de {{ barbero.nombre }}</div>
+                {% if servicios_unicos %}
+                    {% for su in servicios_unicos %}
+                    <div class="servicio-unico-row">
+                        <div class="servicio-check-info">
+                            <div class="servicio-check-nombre">
+                                {{ su.nombre }}
+                                <span class="badge-tipo unico">Único</span>
+                                {% if su.es_estilo_libre %}<span class="badge-tipo libre">Personalizado</span>{% endif %}
+                            </div>
+                            <div class="servicio-check-meta">{{ su.duracion_min }} min · {{ su.descripcion }}</div>
+                        </div>
+                        <div class="servicio-precio-input">
+                            <label style="font-size:10px;">Precio COP</label>
+                            <input type="number" name="precio_unico_{{ su.id }}" value="{{ su.precio|int }}" min="0" step="1000">
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-hint">No tiene servicios únicos aún</div>
+                {% endif %}
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(196,165,114,0.1); text-align: center;">
+                    <button type="button" class="btn-add-unico" id="btnAddUnico" onclick="document.getElementById('modalUnico').classList.add('active')">+ Agregar Servicio Único</button>
+                </div>
+
+                <input type="hidden" id="nuevo_nombre" name="nuevo_nombre" value="">
+                <input type="hidden" id="nuevo_descripcion" name="nuevo_descripcion" value="">
+                <input type="hidden" id="nuevo_duracion" name="nuevo_duracion" value="">
+                <input type="hidden" id="nuevo_precio" name="nuevo_precio" value="">
+            </div>
+
+            <button type="submit" class="btn-guardar">Guardar Cambios</button>
+        </form>
+
+        <!-- ===== HORARIOS SEMANALES ===== -->
+        <div class="section-card" style="margin-top: 25px;">
+            <div class="section-label">Horarios Semanales</div>
+            {% set dias_nombres = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] %}
+            {% for dia_idx in range(7) %}
+                {% set ns = namespace(horario=None) %}
+                {% for h in horarios %}
+                    {% if h.dia_semana == dia_idx %}
+                        {% set ns.horario = h %}
+                    {% endif %}
+                {% endfor %}
+                <div class="horario-dia">
+                    <div class="horario-dia-nombre">{{ dias_nombres[dia_idx] }}</div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" class="dia-check" data-dia="{{ dia_idx }}"
+                               {% if ns.horario %}checked{% endif %}
+                               onchange="toggleDia({{ dia_idx }})">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <div class="horario-inputs" id="inputs-{{ dia_idx }}" style="{% if not ns.horario %}display:none;{% endif %}">
+                        <input type="time" id="inicio-{{ dia_idx }}" value="{{ ns.horario.hora_inicio if ns.horario else '10:00' }}">
+                        <span class="horario-sep">a</span>
+                        <input type="time" id="fin-{{ dia_idx }}" value="{{ ns.horario.hora_fin if ns.horario else '20:00' }}">
+                    </div>
+                    <div id="cerrado-{{ dia_idx }}" class="dia-cerrado" style="{% if ns.horario %}display:none;{% endif %}">Cerrado</div>
+                </div>
+            {% endfor %}
+            <button type="button" class="btn-guardar-horarios" onclick="guardarHorarios()">Guardar Horarios</button>
+            <div class="msg-horarios" id="msgHorarios"></div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL SERVICIO ÚNICO ===== -->
+    <div class="modal-overlay" id="modalUnico">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Nuevo Servicio Único</h3>
+                <p>Solo para {{ barbero.nombre }}</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="modal_nombre" placeholder="Ej: Trenza africana">
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="modal_descripcion" placeholder="Breve descripción del servicio">
+                </div>
+                <div class="form-row" style="margin-bottom:0;">
+                    <div class="form-group">
+                        <label>Duración (min)</label>
+                        <input type="number" id="modal_duracion" value="30" min="10" step="5">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio (COP)</label>
+                        <input type="number" id="modal_precio" value="0" min="0" step="1000">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="cerrarModalUnico()">Cancelar</button>
+                <button type="button" class="btn-modal-confirm" onclick="confirmarUnico()">Agregar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewFoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('fotoPreview');
+                    if (preview.tagName === 'IMG') {
+                        preview.src = e.target.result;
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'foto-preview';
+                        img.id = 'fotoPreview';
+                        preview.replaceWith(img);
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function toggleDia(dia) {
+            const check = document.querySelector(`.dia-check[data-dia="${dia}"]`);
+            document.getElementById(`inputs-${dia}`).style.display = check.checked ? 'flex' : 'none';
+            document.getElementById(`cerrado-${dia}`).style.display = check.checked ? 'none' : 'block';
+        }
+
+        async function guardarHorarios() {
+            const horarios = [];
+            for (let dia = 0; dia < 7; dia++) {
+                const check = document.querySelector(`.dia-check[data-dia="${dia}"]`);
+                if (check && check.checked) {
+                    const inicio = document.getElementById(`inicio-${dia}`).value;
+                    const fin = document.getElementById(`fin-${dia}`).value;
+                    if (inicio && fin) {
+                        horarios.push({ dia_semana: dia, hora_inicio: inicio, hora_fin: fin });
+                    }
+                }
+            }
+            const msg = document.getElementById('msgHorarios');
+            try {
+                const res = await fetch('/admin/barberos/{{ barbero.id }}/horarios', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ horarios })
+                });
+                const data = await res.json();
+                msg.className = data.success ? 'msg-horarios ok' : 'msg-horarios fail';
+                msg.textContent = data.success ? '✓ Horarios guardados exitosamente' : '✗ Error al guardar';
+            } catch (e) {
+                msg.className = 'msg-horarios fail';
+                msg.textContent = '✗ Error de conexión';
+            }
+            setTimeout(() => { msg.className = 'msg-horarios'; }, 4000);
+        }
+
+        function cerrarModalUnico() {
+            document.getElementById('modalUnico').classList.remove('active');
+        }
+
+        function confirmarUnico() {
+            const nombre = document.getElementById('modal_nombre').value.trim();
+            if (!nombre) { alert('El nombre es obligatorio'); return; }
+
+            document.getElementById('nuevo_nombre').value = nombre;
+            document.getElementById('nuevo_descripcion').value = document.getElementById('modal_descripcion').value.trim();
+            document.getElementById('nuevo_duracion').value = document.getElementById('modal_duracion').value;
+            document.getElementById('nuevo_precio').value = document.getElementById('modal_precio').value;
+
+            cerrarModalUnico();
+
+            const btn = document.getElementById('btnAddUnico');
+            btn.textContent = `✓ "${nombre}" — se creará al guardar`;
+            btn.style.borderColor = 'rgba(76,175,80,0.5)';
+            btn.style.color = '#4caf50';
+            btn.style.borderStyle = 'solid';
+        }
+
+        document.getElementById('modalUnico').addEventListener('click', function(e) {
+            if (e.target === this) cerrarModalUnico();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') cerrarModalUnico();
+        });
+    </script>
+</body>
+</html>
